@@ -48,6 +48,8 @@ footer{border-top:1px solid #ffffff15;padding:30px 7%;color:#777;font-size:13px;
   </div>
   <section id="movies">
     <div class="section-head"><h2>Explore Collection</h2><span>CURATED FOR YOU</span></div>
+    <input id="movieSearch" type="search" placeholder="Search movies..." 
+    style="width:100%;padding:15px 18px;margin-bottom:22px;background:#171a22;color:white;border:1px solid #ffffff25;border-radius:8px;font-size:15px;outline:none;">
     <div class="filters">
       <button class="filter active" data-genre="All">All</button>
       <button class="filter" data-genre="Action">Action</button>
@@ -73,15 +75,23 @@ const movies=[
  {title:"Future Earth",genre:"Sci-Fi",year:"2026",img:"photo-1451187580459-43490279c0fa"}
 ];
 const grid=document.getElementById("movieGrid");
-function render(genre="All"){
- const list=movies.filter(m=>genre==="All"||m.genre===genre);
- grid.innerHTML=list.map(m=>`<article class="movie"><div class="poster" style="background-image:url('https://images.unsplash.com/${m.img}?w=500')"></div><h3>${m.title}</h3><p>${m.genre} · ${m.year}</p></article>`).join("");
+function render(genre="All", query=""){
+ const list=movies.filter(m=>(genre==="All"||m.genre===genre) && (m.title.toLowerCase().includes(query.toLowerCase()) || m.genre.toLowerCase().includes(query.toLowerCase())));
+ grid.innerHTML=list.length ? list.map(m=>`<article class="movie"><div class="poster" style="background-image:url('https://images.unsplash.com/${m.img}?w=500')"></div><h3>${m.title}</h3><p>${m.genre} · ${m.year}</p></article>`).join("") : '<p class="empty">No movies found. Try another title.</p>';
 }
 document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{
  document.querySelector(".filter.active").classList.remove("active");
  btn.classList.add("active");render(btn.dataset.genre);
 }));
 render();
+let activeGenre = "All";
+document.getElementById("movieSearch").addEventListener("input", e => {
+  render(activeGenre, e.target.value.trim());
+});
+document.querySelectorAll(".filter").forEach(btn => btn.addEventListener("click", () => {
+  activeGenre = btn.dataset.genre;
+  render(activeGenre, document.getElementById("movieSearch").value.trim());
+}));
 </script>
 </body>
 </html>
